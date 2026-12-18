@@ -35,6 +35,7 @@
           pkgs.libthai
           pkgs.libdatrie
           pkgs.appstream
+          pkgs.ministream
         ];
 
         stack-wrapped = pkgs.symlinkJoin {

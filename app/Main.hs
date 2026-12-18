@@ -38,6 +38,7 @@ import Sound.PortMidi
     writeSysEx,
   )
 
+{-
 activate :: Adw.Application -> IO ()
 activate app = do
   header <- new Adw.HeaderBar []
@@ -106,13 +107,14 @@ where
     in if result.todos == model.todos
         then (result, [])
 	else (result, [Save (Map.elems result.todos)])
+-}
 
 main :: IO ()
 main = do
   app <- new Adw.Application [#applicationId := pack "gt.rotta.Todo"]
-  _ <- on app #activate (activate app)
+  --_ <- on app #activate (activate app)
 
-  _ <- Gio.applicationRun app Nothing
+  --_ <- Gio.applicationRun app Nothing
 
   void initialize
   deviceCount <- countDevices
