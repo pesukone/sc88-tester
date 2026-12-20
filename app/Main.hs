@@ -1,12 +1,11 @@
-{-# LANGUAGE GHC2024 #-}
 {-# LANGUAGE DerivingStrategies #-}
 {-# LANGUAGE GeneralisedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE OverloadedLabels #-}
 {-# LANGUAGE OverloadedRecordDot #-}
+{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE StrictData #-}
 {-# LANGUAGE NoFieldSelectors #-}
-{-# LANGUAGE OverloadedStrings #-}
 
 module Main (main) where
 
@@ -17,20 +16,18 @@ import Data.Map (Map)
 import Data.Map qualified as Map
 import Data.Text (Text, pack)
 import Data.Time.Clock (getCurrentTime)
-import Data.Time.Clock.POSIX (POSIXTime, getPOSIXTime)
+import Data.Time.Clock.POSIX (getPOSIXTime)
 import Foreign.C.Types (CLong (..), CULong (..))
 import GI.Adw qualified as Adw
 import GI.Gio qualified as Gio
 import GI.Gtk qualified as Gtk
-import Lib
+import GMDevice (gmOn)
 import Numeric (showHex)
+import PMDevice (listPmDevices)
+import SC88Pro (getPmSc88ProDevice)
 import Sound.PortMidi
   ( PMEvent (..),
     PMStream,
-    countDevices,
-    getDefaultOutputDeviceID,
-    getDeviceInfo,
-    getErrorText,
     initialize,
     openOutput,
     terminate,
@@ -111,70 +108,31 @@ where
 
 main :: IO ()
 main = do
-  app <- new Adw.Application [#applicationId := pack "gt.rotta.Todo"]
-  --_ <- on app #activate (activate app)
+  -- app <- new Adw.Application [#applicationId := pack "gt.rotta.Todo"]
+  -- _ <- on app #activate (activate app)
 
-  --_ <- Gio.applicationRun app Nothing
+  -- _ <- Gio.applicationRun app Nothing
 
   void initialize
-  deviceCount <- countDevices
-  print deviceCount
+  -- listPmDevices Outputs
 
-  -- Device 2 is UM-ONE (maybe)
-  deviceInfo <- getDeviceInfo 2
-  print deviceInfo
+  sc88Pro <- getPmSc88ProDevice [10]
+  gmOn sc88Pro
+  -- print sc88Pro
 
-  stream <- getStream
+  -- gmReset stream
 
-  gmReset stream
-
-  noteOn stream
+  -- noteOn stream
 
   void terminate
 
   putStrLn "asdasd"
 
-getStream :: IO (PMStream)
-getStream = do
-  openRes <- openOutput 2 0
-  let stream = case openRes of
-        Left _ -> error "rip"
-        Right s -> pure s
-  stream
-
--- 0 is the timestamp
-writeSysExCommand :: PMStream -> String -> IO ()
-writeSysExCommand stream command = void $ writeSysEx stream 0 command
-
-writeMidiEvent :: PMStream -> PMEvent -> IO ()
-writeMidiEvent stream event = do
-  putStrLn $ show event
-  putStrLn $ showHex (message event) ""
-  writeRes <- writeEvents stream [event]
-  case writeRes of
-    Left e -> putStrLn $ show e
-    Right s -> putStrLn $ show s
-
 -- noteOnEvent :: PMEvent
 -- noteOnEvent = PMEvent 0x906464 getCurrentTime
 
-getTimeStamp :: IO (Integer)
-getTimeStamp = do
-  timeStamp <- getPOSIXTime
-  return $ round (1000 * timeStamp)
-
-createMidiEvent :: CLong -> IO (PMEvent)
-createMidiEvent command = do
-  timeStamp <- getTimeStamp
-  return $ PMEvent command (fromIntegral timeStamp :: CULong)
-
+{-
 noteOn stream = do
   noteOnEvent <- createMidiEvent 0x646490
   writeMidiEvent stream noteOnEvent
-
--- writeMidiEvent stream (PMEvent 0x906464 timeStamp)
-
-gmReset :: PMStream -> IO ()
-gmReset stream = writeSysExCommand stream gmResetCommand
-  where
-    gmResetCommand = map chr [0xF0, 0x7E, 0x7F, 0x09, 0x01, 0xF7]
+-}

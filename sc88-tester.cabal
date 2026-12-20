@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.39.1.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 
@@ -25,7 +25,12 @@ source-repository head
 
 library
   exposed-modules:
+      GMDevice
       Lib
+      MidiDevice
+      MidiPort
+      PMDevice
+      SC88Pro
   other-modules:
       Paths_sc88_tester
   autogen-modules:
