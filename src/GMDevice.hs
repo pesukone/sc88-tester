@@ -32,6 +32,13 @@ data GMDeviceCommand
   | NoteOn Channel NoteNumber NoteVelocity
   | NoteOff Channel NoteNumber NoteVelocity
   | SetModulation Channel ControllerValue
+  | SetVolume Channel ControllerValue
+  | SetPan Channel ControllerValue
+  | SetExpression Channel ControllerValue
+  | SetSustain Channel Bool
+  | ResetControllers Channel
+  | AllNotesOff Channel
+  | ProgramChange Channel GMInstrument
 
 class DeviceCommand a where
   toMidi :: a -> [MidiCommand]
@@ -43,6 +50,13 @@ instance DeviceCommand GMDeviceCommand where
     NoteOn c n v -> [Message [0x90 .|. c, n, v]]
     NoteOff c n v -> [Message [0x80 .|. c, n, v]]
     SetModulation c v -> [Message [0xB0 .|. c, 0x01, v]]
+    SetVolume c v -> [Message [0xB0 .|. c, 0x07, v]]
+    SetPan c v -> [Message [0xB0 .|. c, 0x0A, v]]
+    SetExpression c v -> [Message [0xB0 .|. c, 0x0B, v]]
+    SetSustain c v -> [Message [0xB0 .|. c, 0x40, if v then 0xFF else 0x00]]
+    ResetControllers c -> [Message [0xB0 .|. c, 0x79, 0x00]]
+    AllNotesOff c -> [Message [0xB0 .|. c, 0x7B, 0x00]]
+    ProgramChange c i -> toChangeCommands c i
 
 class (MidiPort d) => GMDevice d where
   sendCommand :: d -> GMDeviceCommand -> IO ()
@@ -57,6 +71,14 @@ class (MidiPort d) => GMDevice d where
 
 data GMInstrument = GMPiano | GMChromaticPercussion
 
+class MidiInstrument a where
+  instrumentNumber :: a -> Int
+
+  toChangeCommands :: Channel -> a -> [MidiCommand]
+  toChangeCommands channel instrument =
+    [ Message [0xC0 .|. channel, instrumentNumber instrument - 1]
+    ]
+
 data GMPiano
   = AcousticGrandPiano
   | BrightAcousticPiano
@@ -67,6 +89,17 @@ data GMPiano
   | HarpsiChord
   | Clavi
 
+instance MidiInstrument GMPiano where
+  instrumentNumber instrument = case instrument of
+    AcousticGrandPiano -> 1
+    BrightAcousticPiano -> 2
+    ElectricGrandPiano -> 3
+    HonkytonkPiano -> 4
+    ElectricPiano1 -> 5
+    ElectricPiano2 -> 6
+    HarpsiChord -> 7
+    Clavi -> 8
+
 data GMChromaticPercussion
   = Celesta
   | Glockenspiel
@@ -76,3 +109,43 @@ data GMChromaticPercussion
   | Xylophone
   | TubularBells
   | Dulcimer
+
+instance MidiInstrument GMChromaticPercussion where
+  instrumentNumber instrument = case instrument of
+    Celesta -> 9
+    Glockenspiel -> 10
+    MusicBox -> 11
+    Vibraphone -> 12
+    Marimba -> 13
+    Xylophone -> 14
+    TubularBells -> 15
+    Dulcimer -> 16
+
+data GMOrgan
+  = DrawbarOrgan
+  | PercussiveOrgan
+  | RockOrgan
+  | ChurchOrgan
+  | ReedOrgan
+  | Accordion
+  | Harmonica
+  | TangoAccordion
+
+data GMGuitar
+  = AcousticGuitarNylon
+  | AcousticGuitarSteel
+  | ElectricGuitarJazz
+  | ElectricGuitarClean
+  | ElectricGuitarMuted
+  | OverdrivenGuitar
+  | DistortionGuitar
+  | GuitarHarmonics
+
+data GMBass
+  = AcousticBass
+  | ElectricBass
+  | FretlessBass
+  | SlapBass1
+  | SlapBass2
+  | SynthBass1
+  | SynthBass2
