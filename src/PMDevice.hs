@@ -1,8 +1,7 @@
 {-# LANGUAGE OverloadedRecordDot #-}
 
 module PMDevice
-  ( PMDeviceMapping (..),
-    listPmDevices,
+  ( listPmDevices,
     getPmStreams,
     DeviceListFilter (..),
     toHexLiteral,
@@ -16,7 +15,6 @@ import Data.Char
 import Data.Int (Int64)
 import Data.Time.Clock.POSIX (getPOSIXTime)
 import Foreign.C.Types (CLong (..), CULong (..))
-import MidiDevice (MidiDevice)
 import MidiPort (MidiPort (..))
 import Sound.PortMidi
   ( DeviceID,
@@ -73,12 +71,6 @@ instance Show MidiStream where
       ++ ": "
       ++ show midiStream.info
 
-data PMDeviceMapping = DeviceMapping
-  { device :: MidiDevice,
-    streams :: [MidiStream]
-  }
-  deriving (Show)
-
 getPmStreams :: [DeviceID] -> IO ([MidiStream])
 getPmStreams devicePorts = mapM openPmStream devicePorts
 
@@ -103,16 +95,16 @@ getTimeStamp = do
   return $ round (1000 * timeStamp)
 
 -- Used for PortMidi sysex
-toCharList :: [Int64] -> [Char]
-toCharList command = map (chr . fromIntegral) command
+toCharList :: [Int] -> [Char]
+toCharList command = map chr command
 
 -- Used for PortMidi messages
-toHexLiteral :: [Int64] -> Int64
+toHexLiteral :: [Int] -> Int64
 toHexLiteral chars =
-  foldl (.|.) 0 $ map shiftChar indexedChars
+  foldl (.|.) 0 $ map (fromIntegral . shiftChar) indexedChars
   where
     shiftChar = \(i, char) -> shiftL char (8 * i)
-    indexedChars = zip [0 ..] (reverse chars)
+    indexedChars = zip [0 ..] chars
 
 createMidiEvent :: CLong -> IO (PMEvent)
 createMidiEvent command = do

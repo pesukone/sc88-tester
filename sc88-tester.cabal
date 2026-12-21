@@ -27,7 +27,6 @@ library
   exposed-modules:
       GMDevice
       Lib
-      MidiDevice
       MidiPort
       PMDevice
       SC88Pro

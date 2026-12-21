@@ -9,6 +9,7 @@
 
 module Main (main) where
 
+import Control.Concurrent (threadDelay)
 import Control.Monad
 import Data.Char
 import Data.GI.Base (AttrOp (..), new, on)
@@ -21,8 +22,7 @@ import Foreign.C.Types (CLong (..), CULong (..))
 import GI.Adw qualified as Adw
 import GI.Gio qualified as Gio
 import GI.Gtk qualified as Gtk
-import GMDevice (gmOn)
-import Numeric (showHex)
+import GMDevice (GMDevice (..), GMDeviceCommand (..))
 import PMDevice (listPmDevices)
 import SC88Pro (getPmSc88ProDevice)
 import Sound.PortMidi
@@ -117,22 +117,19 @@ main = do
   -- listPmDevices Outputs
 
   sc88Pro <- getPmSc88ProDevice [10]
-  gmOn sc88Pro
+  sendCommand sc88Pro GMOn
+
+  sendCommand sc88Pro $ SetModulation 12 10
+  sendCommand sc88Pro $ NoteOn 12 0x64 0x7F
+  sendCommand sc88Pro $ NoteOff 12 0x64 0x32
+
+  threadDelay 1000000
+
+  sendCommand sc88Pro $ SetModulation 12 120
+  sendCommand sc88Pro $ NoteOn 12 0x64 0x7F
+  sendCommand sc88Pro $ NoteOff 12 0x64 0x32
   -- print sc88Pro
-
-  -- gmReset stream
-
-  -- noteOn stream
 
   void terminate
 
   putStrLn "asdasd"
-
--- noteOnEvent :: PMEvent
--- noteOnEvent = PMEvent 0x906464 getCurrentTime
-
-{-
-noteOn stream = do
-  noteOnEvent <- createMidiEvent 0x646490
-  writeMidiEvent stream noteOnEvent
--}
