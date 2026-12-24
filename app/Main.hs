@@ -23,6 +23,7 @@ import GI.Adw qualified as Adw
 import GI.Gio qualified as Gio
 import GI.Gtk qualified as Gtk
 import GMDevice (GMDevice (..), GMDeviceCommand (..))
+import GMInstrument (GMChromaticPercussion (..), GMOrgan (..), GMPiano (..))
 import PMDevice (listPmDevices)
 import SC88Pro (getPmSc88ProDevice)
 import Sound.PortMidi
@@ -119,14 +120,18 @@ main = do
   sc88Pro <- getPmSc88ProDevice [10]
   sendCommand sc88Pro GMOn
 
-  sendCommand sc88Pro $ SetModulation 12 10
-  sendCommand sc88Pro $ NoteOn 12 0x64 0x7F
-  sendCommand sc88Pro $ NoteOff 12 0x64 0x32
-
   threadDelay 1000000
 
-  sendCommand sc88Pro $ SetModulation 12 120
   sendCommand sc88Pro $ NoteOn 12 0x64 0x7F
+  threadDelay 500000
+  sendCommand sc88Pro $ NoteOff 12 0x64 0x32
+
+  threadDelay 500000
+  sendCommand sc88Pro $ ProgramChange 12 Accordion
+  threadDelay 500000
+
+  sendCommand sc88Pro $ NoteOn 12 0x64 0x7F
+  threadDelay 500000
   sendCommand sc88Pro $ NoteOff 12 0x64 0x32
   -- print sc88Pro
 
