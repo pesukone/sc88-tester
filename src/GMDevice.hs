@@ -18,19 +18,19 @@ type NoteVelocity = Int
 
 type ControllerValue = Int
 
-data GMDeviceCommand where
-  GMOn :: GMDeviceCommand
-  GMOff :: GMDeviceCommand
-  ProgramChange :: (GMInstrument instrument) => MidiChannel -> instrument -> GMDeviceCommand
-  NoteOn :: MidiChannel -> NoteNumber -> NoteVelocity -> GMDeviceCommand
-  NoteOff :: MidiChannel -> NoteNumber -> NoteVelocity -> GMDeviceCommand
-  SetModulation :: MidiChannel -> ControllerValue -> GMDeviceCommand
-  SetVolume :: MidiChannel -> ControllerValue -> GMDeviceCommand
-  SetPan :: MidiChannel -> ControllerValue -> GMDeviceCommand
-  SetExpression :: MidiChannel -> ControllerValue -> GMDeviceCommand
-  SetSustain :: MidiChannel -> Bool -> GMDeviceCommand
-  ResetControllers :: MidiChannel -> GMDeviceCommand
-  AllNotesOff :: MidiChannel -> GMDeviceCommand
+data GMDeviceCommand
+  = GMOn
+  | GMOff
+  | forall instrument. (GMInstrument instrument) => ProgramChange MidiChannel instrument
+  | NoteOn MidiChannel NoteNumber NoteVelocity
+  | NoteOff MidiChannel NoteNumber NoteVelocity
+  | SetModulation MidiChannel ControllerValue
+  | SetVolume MidiChannel ControllerValue
+  | SetPan MidiChannel ControllerValue
+  | SetExpression MidiChannel ControllerValue
+  | SetSustain MidiChannel Bool
+  | ResetControllers MidiChannel
+  | AllNotesOff MidiChannel
 
 instance DeviceCommand GMDeviceCommand where
   toMidi command = case command of
